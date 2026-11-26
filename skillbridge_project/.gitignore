@@ -1,0 +1,21 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Django files
+*.log
+db.sqlite3
+media/
+
+# Secret environment variables
+.env
+
+# Operating system
+.DS_Store
+Thumbs.db

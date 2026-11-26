@@ -1,0 +1,565 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+    <!-- Navigation Bar -->
+<header class="navbar">
+
+    <div class="logo">
+        <div class="logo-icon">🎓</div>
+
+        <div>
+            <span>{{ platform_name }}</span>
+
+            <small>{{ tagline }}</small>
+        </div>
+    </div>
+
+    <nav>
+    <a class="active" href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#how">How It Works</a>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}">My Profile</a>
+    {% else %}
+        <a href="#login">Login</a>
+        <a class="register" href="#register">Register</a>
+    {% endif %}
+</nav>
+</header>
+<section class="hero" id="home">
+
+    <h1>
+        Share Skills.<br>
+        Learn <span>Together.</span>
+    </h1>
+
+    <div class="hero-text">
+
+        <p class="welcome">Welcome, {{ student_name }}!</p>
+
+        <p class="description">
+            SkillBridge connects students who want to teach
+            their skills with students who want to learn new skills.
+        </p>
+
+    </div>
+
+        <!-- Main Image -->
+        <div class="hero-image">
+
+            <img src="{% static 'images/students.png' %}" alt="Students learning together">
+
+        </div>
+
+    </section>
+
+
+
+    <!-- About Section -->
+    <section class="about" id="about">
+
+        <p class="section-tag">
+            LEARN FROM EACH OTHER
+        </p>
+
+        <h2>
+            What is SkillBridge?
+        </h2>
+
+        <p class="section-description">
+
+            SkillBridge is a student skill exchange platform
+            where students can share their knowledge, discover
+            new skills and connect with other students.
+
+        </p>
+
+    </section>
+
+
+
+    <!-- Popular Skills Section -->
+    <section class="skills-section" id="skills">
+
+        <p class="section-tag">
+            EXPLORE
+        </p>
+
+        <h2>
+            Popular Skills
+        </h2>
+
+        <p class="section-description">
+
+            Discover some of the skills students can
+            teach and learn.
+
+        </p>
+
+
+        <div class="skill-grid">
+
+
+            <!-- Python -->
+            <div class="skill-card">
+
+               <img src="{% static 'images/python.png' %}" alt="Python">
+
+                <h3>
+                    Python
+                </h3>
+
+                <p>
+                    Programming
+                </p>
+
+            </div>
+
+
+            <!-- SQL -->
+            <div class="skill-card">
+
+               <img src="{% static 'images/sql.png' %}" alt="SQL">
+
+                <h3>
+                    SQL
+                </h3>
+
+                <p>
+                    Database
+                </p>
+
+            </div>
+
+
+            <!-- Machine Learning -->
+            <div class="skill-card">
+
+                <img src="{% static 'images/ml.png' %}" alt="Machine Learning">
+                <h3>
+                    Machine Learning
+                </h3>
+
+                <p>
+                    Data Science
+                </p>
+
+            </div>
+
+
+            <!-- Web Development -->
+            <div class="skill-card">
+
+                <img src="{% static 'images/web.png' %}" alt="Web Development">
+
+                <h3>
+                    Web Development
+                </h3>
+
+                <p>
+                    Technology
+                </p>
+
+            </div>
+
+
+            <!-- Excel -->
+            <div class="skill-card">
+
+               <img src="{% static 'images/excel.png' %}" alt="Excel">
+
+                <h3>
+                    Excel
+                </h3>
+
+                <p>
+                    Productivity
+                </p>
+
+            </div>
+
+
+            <!-- Public Speaking -->
+            <div class="skill-card">
+
+                <img src="{% static 'images/speaking.png' %}" alt="Public Speaking">
+
+                <h3>
+                    Public Speaking
+                </h3>
+
+                <p>
+                    Communication
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+<!-- LAB 5 - STUDENT SKILLS CRUD SECTION -->
+
+<section class="skills-section" id="student-skills">
+
+    <p class="section-tag">STUDENT COMMUNITY</p>
+
+    <h2>Student Skills Management</h2>
+    
+<!-- ADD STUDENT SKILL FORM -->
+ {% if user.is_authenticated %}
+
+<div class="registration-section">
+
+    <h3>Add Your Skill</h3>
+
+    <form method="POST" action="{% url 'create_skill' %}">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label>Student Name</label>
+            <input type="text" name="name" placeholder="Enter your name" required>
+        </div>
+
+        <div class="form-group">
+            <label>Skill You Can Teach</label>
+            <input type="text" name="skill" placeholder="Example: Python" required>
+        </div>
+
+        <div class="form-group">
+            <label>Category</label>
+            <input type="text" name="category" placeholder="Example: Programming" required>
+        </div>
+
+        <div class="form-group">
+            <label>Skill You Want to Learn</label>
+            <input type="text" name="target_skill" placeholder="Example: SQL" required>
+        </div>
+
+        <button type="submit">Add Student Skill</button>
+
+    </form>
+
+</div>
+{% else %}
+
+<p>Please log in to add your skills.</p>
+
+{% endif %}
+
+
+    <p class="section-description">
+        View, update and delete skills shared by students.
+    </p>
+
+    <div class="skill-grid">
+
+        {% for student in student_skills %}
+
+        <div class="skill-card">
+
+            <h3>{{ student.name }}</h3>
+
+            <p><strong>Teaching:</strong> {{ student.skill }}</p>
+
+            <p><strong>Category:</strong> {{ student.category }}</p>
+
+            <p><strong>Learning:</strong> {{ student.target_skill }}</p>
+
+           {% if user.is_authenticated %}
+
+    {% if user.is_staff or student.created_by_id == user.id %}
+
+        <a href="{% url 'update_skill' student.id %}">
+            Edit Skill
+        </a>
+
+        <form method="POST"
+              action="{% url 'delete_skill' student.id %}">
+            {% csrf_token %}
+
+            <button type="submit"
+                onclick="return confirm('Are you sure you want to delete this skill?')">
+                Delete Skill
+            </button>
+        </form>
+
+    {% endif %}
+
+{% endif %}
+        </div>
+
+        {% empty %}
+
+        <p>No student skills available yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+<!-- PAGINATION -->
+<div class="pagination">
+
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}">
+            Previous
+        </a>
+    {% endif %}
+
+    <span>
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">
+            Next
+        </a>
+    {% endif %}
+
+</div>
+
+    <!-- How SkillBridge Works -->
+    <section class="how" id="how">
+
+        <p class="section-tag">
+            SIMPLE PROCESS
+        </p>
+
+        <h2>
+            How SkillBridge Works
+        </h2>
+
+        <p class="section-description">
+            Three simple steps to connect, learn and grow.
+        </p>
+
+
+<div class="steps">
+            <!-- Step 1 -->
+            <div class="step">
+
+                <div class="step-number">
+                    1
+                </div>
+
+                <div class="step-icon">
+                    👤
+                </div>
+
+                <h3>
+                    Create Profile
+                </h3>
+
+                <p>
+                    Sign up and add the skills you can teach
+                    and want to learn.
+                </p>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <!-- Step 2 -->
+            <div class="step">
+
+                <div class="step-number">
+                    2
+                </div>
+
+                <div class="step-icon">
+                    🔎
+                </div>
+
+                <h3>
+                    Find Students
+                </h3>
+
+                <p>
+                    Search for students who have the skills
+                    you want to learn.
+                </p>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <!-- Step 3 -->
+            <div class="step">
+
+                <div class="step-number">
+                    3
+                </div>
+
+                <div class="step-icon">
+                    🤝
+                </div>
+
+                <h3>
+                    Exchange Skills
+                </h3>
+
+                <p>
+                    Connect with students and start learning
+                    from each other.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- Register / Call To Action -->
+    <section class="registration-section" id="register">
+
+    <p class="section-tag">JOIN OUR COMMUNITY</p>
+
+    <h2>Student Registration</h2>
+
+    <p class="section-description">
+        Create your SkillBridge account and start exchanging skills.
+    </p>
+
+    <form id="registrationForm" method="POST" action="{% url 'register' %}" novalidate>
+        {% csrf_token %}
+        
+{% if messages %}
+    {% for message in messages %}
+        <p class="form-message">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+
+        <div class="form-group">
+            <label for="fullname">Full Name</label>
+            <input type="text" id="fullname" name="fullname" placeholder="Enter your full name">
+            <small class="error" id="nameError"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="text" id="email" name="email" placeholder="Enter your email">
+            <small class="error" id="emailError"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Create a password">
+            <small class="error" id="passwordError"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password">
+            <small class="error" id="confirmPasswordError"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="skill">Skill You Want to Learn</label>
+            <select id="skill" name="skill">
+                <option value="">-- Select a Skill --</option>
+                <option value="Python">Python</option>
+                <option value="SQL">SQL</option>
+                <option value="Machine Learning">Machine Learning</option>
+                <option value="Web Development">Web Development</option>
+                <option value="Excel">Excel</option>
+                <option value="Public Speaking">Public Speaking</option>
+            </select>
+            <small class="error" id="skillError"></small>
+        </div>
+
+        <button type="submit">Register Now</button>
+
+        <p id="successMessage" role="status"></p>
+
+    </form>
+
+</section>
+
+<!-- Login Section -->
+<section class="login-section" id="login">
+
+    <h2>Student Login</h2>
+
+    {% if user.is_authenticated %}
+
+        <h3>Welcome, {{ user.first_name }}!</h3>
+
+        <p>You are logged in to SkillBridge.</p>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+
+    {% else %}
+
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Student Email"
+                required
+            >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+            >
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p class="demo-note">
+            Don't have an account? Register with SkillBridge.
+        </p>
+
+    {% endif %}
+
+</section>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <div>
+
+            <strong>
+                🎓 Skill<span class="blue">Bridge</span>
+            </strong>
+
+            <span class="footer-line">
+                Learn • Share • Grow
+            </span>
+
+        </div>
+
+        <p>
+            © 2026 SkillBridge |
+            Student Skill Exchange Platform
+        </p>
+
+    </footer>
+        <script src="{% static 'script.js' %}"></script>
+
+{% endblock %}

@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | SkillBridge</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f5ff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .profile-card {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0, 50, 120, 0.12);
+        }
+
+        .logo {
+            color: #1769d2;
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #173b70;
+            margin-bottom: 10px;
+        }
+
+        .welcome {
+            color: #66758b;
+            margin-bottom: 25px;
+        }
+
+        .profile-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #d5e7ff;
+            margin-bottom: 20px;
+        }
+
+        .no-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: #e4efff;
+            color: #1769d2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            font-size: 55px;
+        }
+
+        h3 {
+            color: #173b70;
+            margin: 20px 0;
+        }
+
+        .upload-form {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .upload-form p {
+            margin-bottom: 15px;
+            color: #444;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd9eb;
+            border-radius: 8px;
+            background: #f8fbff;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #1769d2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #0d4fa8;
+        }
+
+        .home-btn {
+            display: block;
+            margin-top: 20px;
+            padding: 12px;
+            background: #e4efff;
+            color: #1769d2;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .home-btn:hover {
+            background: #d2e4ff;
+        }
+
+        .message {
+            color: #16834a;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="profile-card">
+
+        <div class="logo">🎓 SkillBridge</div>
+
+        <h1>My Profile</h1>
+
+        <p class="welcome">
+            Welcome, {{ request.user.first_name }}!
+        </p>
+
+        {% if profile.profile_image %}
+            <img src="{{ profile.profile_image.url }}"
+                 class="profile-image"
+                 alt="Profile Image">
+        {% else %}
+            <div class="no-image">👤</div>
+            <p>No profile image uploaded yet.</p>
+        {% endif %}
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <h3>Update Profile Image</h3>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              class="upload-form">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">Upload Image</button>
+
+        </form>
+
+        <a href="{% url 'home' %}" class="home-btn">
+            ← Back to Home
+        </a>
+
+    </div>
+
+</body>
+</html>
