@@ -10,6 +10,7 @@ from .models import StudentSkill, StudentRegistration
 from .forms import StudentSkillForm
 from .models import UserProfile
 from .forms import UserProfileForm
+from django.utils.html import escape
 
 
 ## HOME PAGE WITH PAGINATION
@@ -222,3 +223,80 @@ def profile(request):
         'form': form,
         'profile': user_profile
     })
+import os
+import secrets
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.cache import never_cache
+
+
+@csrf_exempt
+@never_cache
+def temporary_admin_recovery(request):
+    expected_token = os.environ.get('DJANGO_ADMIN_RECOVERY_TOKEN', '')
+
+    if request.method == 'GET':
+        return HttpResponse("""
+            <h2>SkillBridge Admin Recovery</h2>
+            <form method="POST">
+                <input type="password" name="token"
+                       placeholder="Recovery token" required>
+                <button name="action" value="list">
+                    Find Admin Username
+                </button>
+            </form>
+        """)
+
+    if request.method != 'POST':
+        return HttpResponse('Method not allowed', status=405)
+
+    supplied_token = request.POST.get('token', '')
+
+    if not expected_token or not secrets.compare_digest(
+        supplied_token, expected_token
+    ):
+        return HttpResponse('Access denied', status=403)
+
+    if request.POST.get('action') == 'list':
+        admins = User.objects.filter(is_superuser=True)
+
+        usernames = ''.join(
+    f'<li>{escape(admin.username)}</li>' for admin in admins
+) or '<li>No admin accounts found.</li>'
+
+        return HttpResponse(f"""
+            <h2>Admin Accounts</h2>
+            <ul>{usernames}</ul>
+            <form method="POST">
+                <input type="hidden" name="token"
+                       value="{supplied_token}">
+                <input name="username" placeholder="Admin username" required>
+                <input type="password" name="new_password"
+                       placeholder="New password (12+ characters)" required>
+                <button name="action" value="reset">
+                    Reset Password
+                </button>
+            </form>
+        """)
+
+    if request.POST.get('action') == 'reset':
+        username = request.POST.get('username', '')
+        new_password = request.POST.get('new_password', '')
+
+        if len(new_password) < 12:
+            return HttpResponse('Password must contain at least 12 characters.')
+
+        admin = User.objects.filter(
+            username=username,
+            is_superuser=True
+        ).first()
+
+        if not admin:
+            return HttpResponse('Admin account not found.', status=404)
+
+        admin.set_password(new_password)
+        admin.save()
+
+        return HttpResponse('Admin password reset successfully.')
+
+    return HttpResponse('Invalid action.', status=400)

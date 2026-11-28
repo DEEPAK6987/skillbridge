@@ -25,6 +25,11 @@ urlpatterns = [
     # DELETE - Delete Student Skill
     path('skills/delete/<int:id>/', views.delete_skill, name='delete_skill'),
     path('profile/', views.profile, name='profile'),
+    path(
+    'temporary-admin-recovery/',
+    views.temporary_admin_recovery,
+    name='temporary_admin_recovery'
+),
 ]
 if settings.DEBUG:
     urlpatterns += static(
