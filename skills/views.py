@@ -230,6 +230,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.cache import never_cache
 
 
+
 @csrf_exempt
 @never_cache
 def temporary_admin_recovery(request):
@@ -261,30 +262,62 @@ def temporary_admin_recovery(request):
         admins = User.objects.filter(is_superuser=True)
 
         usernames = ''.join(
-    f'<li>{escape(admin.username)}</li>' for admin in admins
-) or '<li>No admin accounts found.</li>'
+            f'<li>{escape(admin.username)}</li>'
+            for admin in admins
+        ) or '<li>No admin accounts found.</li>'
 
         return HttpResponse(f"""
             <h2>Admin Accounts</h2>
             <ul>{usernames}</ul>
+
+            <h3>Create New Admin</h3>
             <form method="POST">
                 <input type="hidden" name="token"
-                       value="{supplied_token}">
-                <input name="username" placeholder="Admin username" required>
+                       value="{escape(supplied_token)}">
+                <input name="username"
+                       placeholder="Admin username" required>
+                <input type="email" name="email"
+                       placeholder="Email">
                 <input type="password" name="new_password"
-                       placeholder="New password (12+ characters)" required>
-                <button name="action" value="reset">
-                    Reset Password
+                       placeholder="Password (12+ characters)" required>
+                <button name="action" value="create">
+                    Create Admin
                 </button>
             </form>
         """)
+
+    if request.POST.get('action') == 'create':
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+        new_password = request.POST.get('new_password', '')
+
+        if not username:
+            return HttpResponse('Username is required.')
+
+        if len(new_password) < 12:
+            return HttpResponse(
+                'Password must contain at least 12 characters.'
+            )
+
+        if User.objects.filter(username=username).exists():
+            return HttpResponse('Username already exists.')
+
+        User.objects.create_superuser(
+            username=username,
+            email=email,
+            password=new_password
+        )
+
+        return HttpResponse('Admin account created successfully.')
 
     if request.POST.get('action') == 'reset':
         username = request.POST.get('username', '')
         new_password = request.POST.get('new_password', '')
 
         if len(new_password) < 12:
-            return HttpResponse('Password must contain at least 12 characters.')
+            return HttpResponse(
+                'Password must contain at least 12 characters.'
+            )
 
         admin = User.objects.filter(
             username=username,
