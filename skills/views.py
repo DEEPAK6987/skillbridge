@@ -12,6 +12,7 @@ from .models import UserProfile
 from .forms import UserProfileForm
 from django.utils.html import escape
 from django.middleware.csrf import get_token
+from django.views.decorators.csrf import csrf_exempt
 
 
 ## HOME PAGE WITH PAGINATION
@@ -229,7 +230,7 @@ import secrets
 from django.http import HttpResponse
 from django.views.decorators.cache import never_cache
 
-
+@csrf_exempt
 @never_cache
 def temporary_admin_recovery(request):
     expected_token = os.environ.get('DJANGO_ADMIN_RECOVERY_TOKEN', '')
@@ -273,7 +274,6 @@ def temporary_admin_recovery(request):
     return HttpResponse('''
         <h2>SkillBridge Admin Recovery</h2>
         <form method="POST">
-        <input type="hidden" name="csrfmiddlewaretoken" value="{escape(get_token(request))}">
             <input type="password" name="token" placeholder="Recovery token" required>
             <br><br>
             <button name="action" value="list">Find Admin Accounts</button>
