@@ -250,7 +250,24 @@ def temporary_admin_recovery(request):
             admins = User.objects.filter(is_superuser=True)
             usernames = ', '.join(admin.username for admin in admins)
             return HttpResponse(usernames or 'No superuser account found.')
+        if action == 'create':
+            username = request.POST.get('username', '').strip()
+            email = request.POST.get('email', '').strip()
+            new_password = request.POST.get('new_password', '')
 
+            if not username or not email or len(new_password) < 12:
+                return HttpResponse('Enter a username, email, and password of at least 12 characters.')
+
+            if User.objects.filter(username=username).exists():
+                return HttpResponse('This username already exists.')
+
+            User.objects.create_superuser(
+                username=username,
+                email=email,
+                password=new_password
+            )
+
+            return HttpResponse('Superuser created successfully!')
         if action == 'reset':
             username = request.POST.get('username', '')
             new_password = request.POST.get('new_password', '')
@@ -279,9 +296,12 @@ def temporary_admin_recovery(request):
             <button name="action" value="list">Find Admin Accounts</button>
             <hr>
             <input name="username" placeholder="Admin username">
-            <br><br>
-            <input type="password" name="new_password" placeholder="New password">
-            <br><br>
-            <button name="action" value="reset">Reset Admin Password</button>
+<br><br>
+<input name="email" type="email" placeholder="Admin email">
+<br><br>
+<input type="password" name="new_password" placeholder="New password">
+<br><br>
+<button name="action" value="create">Create Admin Account</button>
+<button name="action" value="reset">Reset Admin Password</button>
         </form>
     ''')
