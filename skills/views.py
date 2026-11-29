@@ -11,6 +11,7 @@ from .forms import StudentSkillForm
 from .models import UserProfile
 from .forms import UserProfileForm
 from django.utils.html import escape
+from django.middleware.csrf import get_token
 
 
 ## HOME PAGE WITH PAGINATION
@@ -223,3 +224,64 @@ def profile(request):
         'form': form,
         'profile': user_profile
     })
+import os
+import secrets
+from django.http import HttpResponse
+from django.views.decorators.cache import never_cache
+
+
+@never_cache
+def temporary_admin_recovery(request):
+    expected_token = os.environ.get('DJANGO_ADMIN_RECOVERY_TOKEN', '')
+
+    if not expected_token:
+        return HttpResponse('Recovery is not configured.', status=403)
+
+    if request.method == 'POST':
+        supplied_token = request.POST.get('token', '')
+
+        if not secrets.compare_digest(supplied_token, expected_token):
+            return HttpResponse('Invalid recovery token.', status=403)
+
+        action = request.POST.get('action', '')
+
+        if action == 'list':
+            admins = User.objects.filter(is_superuser=True)
+            usernames = ', '.join(admin.username for admin in admins)
+            return HttpResponse(usernames or 'No superuser account found.')
+
+        if action == 'reset':
+            username = request.POST.get('username', '')
+            new_password = request.POST.get('new_password', '')
+
+            if len(new_password) < 12:
+                return HttpResponse('Password must contain at least 12 characters.')
+
+            admin_user = User.objects.filter(
+                username=username,
+                is_superuser=True
+            ).first()
+
+            if not admin_user:
+                return HttpResponse('Superuser account not found.')
+
+            admin_user.set_password(new_password)
+            admin_user.save()
+
+            return HttpResponse('Admin password reset successfully.')
+
+    return HttpResponse('''
+        <h2>SkillBridge Admin Recovery</h2>
+        <form method="POST">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{escape(get_token(request))}">
+            <input type="password" name="token" placeholder="Recovery token" required>
+            <br><br>
+            <button name="action" value="list">Find Admin Accounts</button>
+            <hr>
+            <input name="username" placeholder="Admin username">
+            <br><br>
+            <input type="password" name="new_password" placeholder="New password">
+            <br><br>
+            <button name="action" value="reset">Reset Admin Password</button>
+        </form>
+    ''')
