@@ -5,7 +5,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('temporary-admin-recovery/', views.temporary_admin_recovery, name='temporary_admin_recovery'),
+   
 
     # Home page
     path('', views.home, name='home'),
